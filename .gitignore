@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.log
+*.pyc
+.env*
+Edge/
+profiles/
+*.sqlite*
+*.db
+*.json
+.ruff_cache/
