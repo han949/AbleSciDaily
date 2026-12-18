@@ -26,6 +26,8 @@ Get-Content "$env:LOCALAPPDATA\AbleSciDaily\checkin.log" -Tail 5
 
 ## 使用和维护
 
+运行 `.\.venv\Scripts\python.exe checkin.py --verify` 可跳过本地缓存，只读核对今日状态，不点击签到按钮。
+
 - 重新登录请运行 `login.cmd`。脚本不接收密码参数。专用 Edge 目录包含敏感登录状态，请勿分享或上传。
 - 默认配置位于 `%LOCALAPPDATA%\AbleSciDaily`。命名配置可用 `.\login.cmd sample`、`.\install.ps1 -Account sample` 和 `.\disable.cmd sample`。数据位于默认目录下的 `profiles\user-sample`，任务名追加 `-profile-sample`。配置名须以小写字母开头，只含小写字母、数字、下划线或短横线，最多 31 位。配置目录无法防止同一 Windows 用户访问彼此的登录状态。
 - 当天已确认时直接退出。若点击后未确认，一小时内不会重复点击。脚本识别页面提示，也会在显示连续签到信息时核对首屏当日签到入账。网页改版、无积分奖励或记录翻页时可能无法确认。

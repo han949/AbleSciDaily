@@ -112,7 +112,12 @@ def main(args):
     login = args.login
     day = datetime.now().strftime("%Y%m%d")
     success = ROOT / "success"
-    if not login and success.exists() and success.read_text() == day:
+    if (
+        not login
+        and not args.verify
+        and success.exists()
+        and success.read_text() == day
+    ):
         return 0
     with sync_playwright() as p:
         ctx = p.chromium.launch_persistent_context(
@@ -131,11 +136,17 @@ def main(args):
             )
             if login:
                 print("请在专用 Edge 窗口登录，登录后自动检查。")
-                page.locator('a[href*="/my/message"]:visible').first.wait_for(
-                    timeout=600000
-                )
+                page.locator(
+                    'a[href*="/my/message"]:visible, a[href$="/my/point"]:visible'
+                ).first.wait_for(timeout=600000)
                 page.goto(HOME, wait_until="domcontentloaded")
             page.wait_for_timeout(3000)
+            if args.verify:
+                if state(page)[0] == "done" or credited(page):
+                    log("只读复核通过，今日已签到")
+                    return 0
+                log("只读复核未确认今日签到")
+                return 1
             result = check(page, ROOT)
             log(result)
             if result in ("签到成功", "今日已签到"):
@@ -149,7 +160,11 @@ def main(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile", default="default")
-    parser.add_argument("--login", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--login", action="store_true")
+    modes.add_argument(
+        "--verify", action="store_true", help="Read today's status without clicking"
+    )
     args = parser.parse_args()
     ROOT = profile_root(args.profile)
     ROOT.mkdir(parents=True, exist_ok=True)
